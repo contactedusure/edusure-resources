@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSure · Study Resources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0f2044;
+    --navy2:  #162d5c;
+    --teal:   #00b4d8;
+    --teal2:  #0096c7;
+    --gold:   #f4c430;
+    --bg:     #f0f4f8;
+    --white:  #ffffff;
+    --card:   #ffffff;
+    --border: #dce3ef;
+    --text:   #1a2640;
+    --muted:  #64748b;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(15,32,68,.10);
+    --shadow-lg: 0 12px 40px rgba(15,32,68,.18);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ── header ── */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 60%, #1a3a7a 100%);
+    padding: 28px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 120%, rgba(0,180,216,.18), transparent);
+    pointer-events: none;
+  }
+  .logo-row {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin-bottom: 6px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; color: #fff; font-weight: bold;
+    box-shadow: 0 4px 16px rgba(0,180,216,.4);
+  }
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px; color: #fff; letter-spacing: -.3px;
+  }
+  header p {
+    color: rgba(255,255,255,.65);
+    font-size: 13px; font-weight: 400; letter-spacing: .4px;
+    text-transform: uppercase;
+  }
+
+  /* ── main container ── */
+  .container {
+    max-width: 780px;
+    margin: -18px auto 48px;
+    padding: 0 16px;
+  }
+
+  /* ── loader ── */
+  #loader {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loader p { color: var(--muted); font-size: 14px; }
+
+  /* ── error ── */
+  #error-box {
+    display: none;
+    background: #fff5f5;
+    border: 1px solid #fca5a5;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    color: #b91c1c;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  /* ── step card ── */
+  .step-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    animation: fadeUp .35s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .step-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--teal2);
+    margin-bottom: 8px;
+  }
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px; color: var(--navy);
+    margin-bottom: 14px;
+  }
+
+  /* ── course cards ── */
+  .course-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 480px) { .course-grid { grid-template-columns: 1fr; } }
+
+  .course-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all .2s ease;
+    text-align: left;
+    background: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .course-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--teal2));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .25s ease;
+  }
+  .course-card:hover::before, .course-card.active::before { transform: scaleX(1); }
+  .course-card:hover {
+    border-color: var(--teal);
+    box-shadow: 0 6px 20px rgba(0,180,216,.12);
+    transform: translateY(-2px);
+  }
+  .course-card.active {
+    border-color: var(--teal);
+    background: linear-gradient(135deg, #e8f8fd, #f0fbff);
+    box-shadow: 0 6px 20px rgba(0,180,216,.18);
+  }
+  .course-card .icon {
+    font-size: 26px; margin-bottom: 8px;
+    display: block;
+  }
+  .course-card .name {
+    font-weight: 600; font-size: 14px; color: var(--navy);
+    line-height: 1.3;
+  }
+  .course-card .count {
+    font-size: 12px; color: var(--muted); margin-top: 4px;
+  }
+
+  /* ── dropdown ── */
+  .select-wrap {
+    position: relative;
+  }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted); pointer-events: none;
+    font-size: 14px;
+  }
+  select {
+    width: 100%;
+    padding: 12px 40px 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    appearance: none;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,180,216,.12);
+  }
+  select:disabled { opacity: .5; cursor: not-allowed; background: #f8fafc; }
+
+  /* ── results ── */
+  #results-card { display: none; }
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+  }
+  .results-header .count-badge {
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    color: #fff;
+    font-size: 12px; font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── doc list ── */
+  .doc-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .doc-item {
+    display: flex; align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all .2s ease;
+    gap: 14px;
+    animation: fadeUp .3s ease both;
+  }
+  .doc-item:hover {
+    background: linear-gradient(135deg, #e8f8fd, #f0fbff);
+    border-color: var(--teal);
+    box-shadow: 0 4px 16px rgba(0,180,216,.12);
+    transform: translateX(4px);
+  }
+  .doc-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: linear-gradient(135deg, rgba(0,180,216,.12), rgba(0,150,199,.08));
+  }
+  .doc-info { flex: 1; min-width: 0; }
+  .doc-name {
+    font-weight: 500; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .doc-topic { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .doc-arrow {
+    color: var(--muted); flex-shrink: 0;
+    font-size: 14px;
+    transition: transform .2s;
+  }
+  .doc-item:hover .doc-arrow { transform: translateX(4px); color: var(--teal2); }
+
+  /* ── empty state ── */
+  .empty {
+    text-align: center; padding: 32px 16px;
+    color: var(--muted); font-size: 14px;
+  }
+  .empty span { font-size: 32px; display: block; margin-bottom: 10px; }
+
+  /* ── breadcrumb trail ── */
+  .breadcrumb {
+    font-size: 12px; color: var(--muted);
+    margin-bottom: 16px;
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  }
+  .breadcrumb span { color: var(--navy); font-weight: 500; }
+  .breadcrumb .sep { opacity: .4; }
+
+  /* ── footer ── */
+  footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer a { color: var(--teal2); text-decoration: none; }
+
+  /* ── hidden util ── */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo-icon">E</div>
+    <div class="logo-text">EduSure</div>
+  </div>
+  <p>MA Economics Entrance Preparation · Study Resources</p>
+</header>
+
+<div class="container">
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>Loading resources…</p>
+  </div>
+
+  <!-- Error -->
+  <div id="error-box"></div>
+
+  <!-- Step 1: Course -->
+  <div id="step-course" class="step-card hidden">
+    <div class="step-label">Step 1 of 3</div>
+    <div class="step-title">Which course are you preparing for?</div>
+    <div class="course-grid" id="course-grid"></div>
+  </div>
+
+  <!-- Step 2: Subject + Chapter -->
+  <div id="step-filter" class="step-card hidden">
+    <div class="step-label">Step 2 of 3</div>
+    <div class="step-title">Choose your subject and chapter</div>
+
+    <div class="select-wrap" style="margin-bottom:12px;">
+      <select id="sel-subject" disabled>
+        <option value="">— Select Subject —</option>
+      </select>
+    </div>
+    <div class="select-wrap">
+      <select id="sel-chapter" disabled>
+        <option value="">— Select Chapter —</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Step 3: Results -->
+  <div id="results-card" class="step-card">
+    <div class="step-label">Step 3 of 3</div>
+    <div class="step-title">Study Materials</div>
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="results-header">
+      <div style="font-size:13px;color:var(--muted);">Click any document to open it</div>
+      <div class="count-badge" id="doc-count">0 docs</div>
+    </div>
+    <div class="doc-list" id="doc-list"></div>
+  </div>
+
+</div>
+
+<footer>
+  <a href="https://edusure.in" target="_blank">edusure.in</a> · Resources Portal
+</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────────
+// CONFIGURATION — replace SHEET_ID with your Google Sheet ID
+// (see setup instructions in the README)
+// ─────────────────────────────────────────────────────────────────
+const SHEET_ID = "1HIWunw3ETNlS6fF-slTcfKypkC826hVg4BNkeEUgPHA";
+const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+
+// ─────────────────────────────────────────────────────────────────
+// Data & state
+// ─────────────────────────────────────────────────────────────────
+let DATA      = [];   // all rows: {course, subject, chapter, topic, docName, url}
+let selCourse = "";
+let selSubject= "";
+let selChapter= "";
+
+const COURSE_ICONS = {
+  "Masters in Economics": "🎓",
+  "UGC NET Economics":    "📋",
+};
+const DOC_ICONS = (url) => {
+  if (url.includes("docs.google.com/document"))     return "📄";
+  if (url.includes("docs.google.com/spreadsheets")) return "📊";
+  if (url.includes("drive.google.com"))             return "📁";
+  return "🔗";
+};
+
+// ─────────────────────────────────────────────────────────────────
+// CSV fetch & parse
+// ─────────────────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const res = await fetch(CSV_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    DATA = parseCSV(text);
+    init();
+  } catch(e) {
+    showError(e.message);
+  }
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split("\n");
+  // skip header row (row 0)
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    if (cols.length < 6) continue;
+    rows.push({
+      course:   clean(cols[0]),
+      subject:  clean(cols[1]),
+      chapter:  clean(cols[2]),
+      topic:    clean(cols[3]),
+      docName:  clean(cols[4]),
+      url:      clean(cols[5]),
+    });
+  }
+  return rows.filter(r => r.docName && r.url);
+}
+
+function splitCSVLine(line) {
+  // handle quoted fields (Google Sheets wraps fields with commas in quotes)
+  const cols = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { cols.push(cur); cur = ""; }
+    else { cur += c; }
+  }
+  cols.push(cur);
+  return cols;
+}
+
+function clean(s) { return (s || "").replace(/^"|"$/g, "").trim(); }
+
+// ─────────────────────────────────────────────────────────────────
+// Init — build course selector
+// ─────────────────────────────────────────────────────────────────
+function init() {
+  document.getElementById("loader").classList.add("hidden");
+  document.getElementById("step-course").classList.remove("hidden");
+  document.getElementById("step-filter").classList.remove("hidden");
+
+  const courses = [...new Set(DATA.map(r => r.course))].sort();
+  const grid = document.getElementById("course-grid");
+  grid.innerHTML = "";
+
+  courses.forEach(course => {
+    const count = DATA.filter(r => r.course === course).length;
+    const card = document.createElement("div");
+    card.className = "course-card";
+    card.innerHTML = `
+      <span class="icon">${COURSE_ICONS[course] || "📚"}</span>
+      <div class="name">${course}</div>
+      <div class="count">${count} documents</div>
+    `;
+    card.addEventListener("click", () => selectCourse(course, card));
+    grid.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Course selection
+// ─────────────────────────────────────────────────────────────────
+function selectCourse(course, cardEl) {
+  selCourse  = course;
+  selSubject = "";
+  selChapter = "";
+
+  document.querySelectorAll(".course-card").forEach(c => c.classList.remove("active"));
+  cardEl.classList.add("active");
+
+  populateSubjects();
+  document.getElementById("sel-chapter").innerHTML = "<option>— Select Chapter —</option>";
+  document.getElementById("sel-chapter").disabled = true;
+  document.getElementById("results-card").style.display = "none";
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Subject dropdown
+// ─────────────────────────────────────────────────────────────────
+function populateSubjects() {
+  const subjects = [...new Set(
+    DATA.filter(r => r.course === selCourse).map(r => r.subject)
+  )].sort();
+
+  const sel = document.getElementById("sel-subject");
+  sel.innerHTML = "<option value=''>— Select Subject —</option>";
+  subjects.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s; o.textContent = s;
+    sel.appendChild(o);
+  });
+  sel.disabled = false;
+}
+
+document.getElementById("sel-subject").addEventListener("change", function() {
+  selSubject = this.value;
+  selChapter = "";
+  document.getElementById("results-card").style.display = "none";
+  if (!selSubject) {
+    document.getElementById("sel-chapter").innerHTML = "<option>— Select Chapter —</option>";
+    document.getElementById("sel-chapter").disabled = true;
+    return;
+  }
+  populateChapters();
+});
+
+// ─────────────────────────────────────────────────────────────────
+// Chapter dropdown
+// ─────────────────────────────────────────────────────────────────
+function populateChapters() {
+  const chapters = [...new Set(
+    DATA.filter(r => r.course === selCourse && r.subject === selSubject)
+        .map(r => r.chapter)
+  )].sort();
+
+  const sel = document.getElementById("sel-chapter");
+  sel.innerHTML = "<option value=''>— Select Chapter —</option>";
+  chapters.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+  sel.disabled = false;
+}
+
+document.getElementById("sel-chapter").addEventListener("change", function() {
+  selChapter = this.value;
+  if (!selChapter) { document.getElementById("results-card").style.display = "none"; return; }
+  showDocs();
+});
+
+// ─────────────────────────────────────────────────────────────────
+// Show documents
+// ─────────────────────────────────────────────────────────────────
+function showDocs() {
+  const docs = DATA.filter(r =>
+    r.course   === selCourse &&
+    r.subject  === selSubject &&
+    r.chapter  === selChapter
+  );
+
+  const card = document.getElementById("results-card");
+  card.style.display = "block";
+
+  // breadcrumb
+  document.getElementById("breadcrumb").innerHTML =
+    `<span>${selCourse}</span><span class="sep">›</span>` +
+    `<span>${selSubject}</span><span class="sep">›</span>` +
+    `<span>${selChapter}</span>`;
+
+  document.getElementById("doc-count").textContent =
+    `${docs.length} doc${docs.length !== 1 ? "s" : ""}`;
+
+  const list = document.getElementById("doc-list");
+  list.innerHTML = "";
+
+  if (docs.length === 0) {
+    list.innerHTML = `<div class="empty"><span>📭</span>No documents found for this chapter.</div>`;
+    return;
+  }
+
+  docs.forEach((doc, i) => {
+    const a = document.createElement("a");
+    a.href = doc.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "doc-item";
+    a.style.animationDelay = `${i * 0.05}s`;
+    a.innerHTML = `
+      <div class="doc-icon">${DOC_ICONS(doc.url)}</div>
+      <div class="doc-info">
+        <div class="doc-name">${doc.docName}</div>
+        <div class="doc-topic">${doc.topic}</div>
+      </div>
+      <div class="doc-arrow">→</div>
+    `;
+    list.appendChild(a);
+  });
+
+  // smooth scroll to results
+  setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Error display
+// ─────────────────────────────────────────────────────────────────
+function showError(msg) {
+  document.getElementById("loader").classList.add("hidden");
+  const box = document.getElementById("error-box");
+  box.style.display = "block";
+  box.innerHTML = `
+    <strong>⚠️ Could not load resources</strong><br><br>
+    ${msg}<br><br>
+    <strong>What to check:</strong><br>
+    1. The Google Sheet ID has been added to this file (line: SHEET_ID)<br>
+    2. The Google Sheet is set to <em>Anyone with the link → Viewer</em><br>
+    3. You have an internet connection
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Start
+// ─────────────────────────────────────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
